@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeshCue RAM — Resource &amp; Asset Management</title>
+  <meta name="description" content="Track devices, medications, supply orders, and maintenance across every clinic. Open-source resource management for healthcare.">
+  <meta property="og:title" content="MeshCue RAM — Resource & Asset Management">
+  <meta property="og:description" content="Track every device, medication, and supply order. Open-source asset management built for clinics.">
+  <meta property="og:url" content="https://ram.meshcue.com">
+  <link rel="canonical" href="https://ram.meshcue.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0F172A;
+      --surface: rgba(255,255,255,0.04);
+      --glass: rgba(0,0,0,0.50);
+      --glass-border: rgba(255,255,255,0.08);
+      --glass-hover: rgba(255,255,255,0.15);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --violet: #8B5CF6;
+      --fuchsia: #D946EF;
+      --orange: #F59E0B;
+      --amber: #f59e0b;
+      --cyan: #22d3ee;
+      --green: #4ade80;
+      --red: #f87171;
+      --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: 'Outfit', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+    ::selection { background: rgba(245,158,11,0.3); }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Nav ──────────────────────────────── */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 14px 0; background: rgba(15,23,42,0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border); }
+    nav .container { display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--orange), var(--red)); display: flex; align-items: center; justify-content: center; }
+    .logo-icon svg { width: 18px; height: 18px; }
+    .brand { color: var(--text-muted); font-weight: 500; }
+    .ram-text { background: linear-gradient(135deg, var(--orange), var(--red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 800; }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { color: var(--text-muted); font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .btn-nav { background: linear-gradient(135deg, var(--orange), var(--red)); color: var(--bg) !important; padding: 8px 22px; border-radius: 100px; font-weight: 700; font-size: 14px; box-shadow: 0 4px 20px rgba(245,158,11,0.2); transition: all 0.3s var(--spring); }
+    .btn-nav:hover { transform: scale(1.04); box-shadow: 0 6px 28px rgba(245,158,11,0.3); }
+
+    /* ── Hero ──────────────────────────────── */
+    .hero { padding: 160px 0 80px; text-align: center; position: relative; }
+    .hero::before { content: ''; position: absolute; top: -80px; left: 50%; transform: translateX(-50%); width: 1000px; height: 700px; background: radial-gradient(ellipse, rgba(245,158,11,0.08) 0%, rgba(248,113,113,0.04) 30%, rgba(139,92,246,0.03) 50%, transparent 70%); pointer-events: none; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); color: var(--text-muted); font-size: 13px; font-weight: 600; padding: 8px 18px; border-radius: 100px; margin-bottom: 28px; }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    h1 { font-size: clamp(40px, 7vw, 72px); font-weight: 900; line-height: 1.05; margin-bottom: 24px; letter-spacing: -2.5px; }
+    h1 .gr { background: linear-gradient(135deg, var(--orange), var(--red), var(--fuchsia)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .hero-sub { font-size: 19px; color: var(--text-muted); max-width: 560px; margin: 0 auto 48px; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: linear-gradient(135deg, var(--orange), var(--red)); color: var(--bg); padding: 16px 36px; border-radius: 100px; font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 700; border: none; cursor: pointer; transition: all 0.3s var(--spring); box-shadow: 0 8px 32px rgba(245,158,11,0.2); display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary:hover { transform: scale(1.04); box-shadow: 0 12px 40px rgba(245,158,11,0.3); }
+    .btn-secondary { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); color: var(--text); padding: 16px 36px; border-radius: 100px; font-family: 'Outfit', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s var(--spring); display: inline-flex; align-items: center; gap: 8px; }
+    .btn-secondary:hover { border-color: var(--glass-hover); transform: translateY(-2px); }
+
+    /* ── Section Common ──────────────────── */
+    section { padding: 80px 0; }
+    .section-label { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; text-align: center; margin-bottom: 12px; background: linear-gradient(135deg, var(--orange), var(--red)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .section-title { font-size: clamp(28px,4vw,44px); font-weight: 800; text-align: center; margin-bottom: 12px; letter-spacing: -1px; }
+    .section-sub { text-align: center; color: var(--text-muted); font-size: 16px; max-width: 520px; margin: 0 auto 48px; line-height: 1.7; }
+
+    /* ── Capabilities Grid ─────────────────── */
+    .cap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .cap-card { background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 32px 28px; transition: all 0.4s var(--spring); }
+    .cap-card:hover { transform: translateY(-4px); border-color: rgba(245,158,11,0.25); }
+    .cap-icon { width: 48px; height: 48px; border-radius: 14px; background: rgba(245,158,11,0.12); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 18px; }
+    .cap-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .cap-card p { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+    /* ── Dashboard Preview ──────────────────── */
+    .dash-preview { max-width: 800px; margin: 0 auto; background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 24px; overflow: hidden; }
+    .dash-header { padding: 16px 24px; border-bottom: 1px solid var(--glass-border); display: flex; align-items: center; gap: 8px; }
+    .dash-dots { display: flex; gap: 6px; }
+    .dash-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .dash-title { font-size: 14px; font-weight: 600; color: var(--text-dim); margin-left: 8px; }
+    .dash-body { padding: 28px 24px; }
+    .dash-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+    .dash-stat { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 16px; text-align: center; }
+    .dash-stat-value { font-size: 24px; font-weight: 800; margin-bottom: 2px; }
+    .dash-stat-label { font-size: 12px; color: var(--text-dim); font-weight: 500; }
+    .dash-alerts { display: flex; flex-direction: column; gap: 8px; }
+    .dash-alert { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 12px; font-size: 14px; }
+    .dash-alert.critical { background: rgba(248,113,113,0.08); border: 1px solid rgba(248,113,113,0.15); color: var(--red); }
+    .dash-alert.warning { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.15); color: var(--orange); }
+    .dash-alert.info { background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.15); color: var(--cyan); }
+    .dash-alert-icon { font-size: 16px; flex-shrink: 0; }
+    .dash-alert-text { font-weight: 500; }
+    .dash-alert-meta { margin-left: auto; font-size: 12px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+
+    /* ── MCP Tools ──────────────────────────── */
+    .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 800px; margin: 0 auto; }
+    .tool-card { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px 24px; transition: all 0.3s; display: flex; gap: 14px; align-items: flex-start; }
+    .tool-card:hover { border-color: rgba(245,158,11,0.2); }
+    .tool-name { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: var(--orange); margin-bottom: 4px; }
+    .tool-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .tool-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(245,158,11,0.1); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+
+    /* ── Integration ──────────────────────────── */
+    .integration-block { max-width: 720px; margin: 0 auto; background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 40px; }
+    .integration-row { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .int-node { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 12px 24px; border-radius: 14px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .int-node.forge { border-color: rgba(139,92,246,0.25); color: var(--violet); }
+    .int-node.connect { border-color: rgba(74,222,128,0.25); color: var(--green); }
+    .int-node.ram { border-color: rgba(245,158,11,0.25); color: var(--orange); }
+    .int-arrow { color: var(--text-dim); font-size: 20px; font-family: 'JetBrains Mono', monospace; }
+    .integration-text { text-align: center; color: var(--text-muted); font-size: 15px; line-height: 1.7; }
+
+    /* ── Footer ───────────────────────────── */
+    footer { padding: 40px 0; border-top: 1px solid var(--glass-border); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .footer-left { font-size: 14px; color: var(--text-dim); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--text-dim); font-size: 14px; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text-muted); }
+
+    /* ── Responsive ───────────────────────── */
+    @media (max-width: 900px) { .cap-grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; } .tools-grid { grid-template-columns: 1fr; } .dash-stats { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .nav-links a:not(.btn-nav) { display: none; } .hero { padding: 120px 0 60px; } .dash-stats { grid-template-columns: 1fr 1fr; } }
+
+    /* ── Animations ───────────────────────── */
+    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s var(--spring); }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ── Nav ──────────────────────────────── -->
+<nav>
+  <div class="container">
+    <a href="/" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+      </div>
+      <span><span class="brand">MeshCue</span> <span class="ram-text">RAM</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="#capabilities">Capabilities</a>
+      <a href="#tools">MCP Tools</a>
+      <a href="#integration">Integration</a>
+      <a href="https://meshcue.com">MeshCue</a>
+      <a href="https://github.com/TinkClaw/meshcue-forge" class="btn-nav">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Hero ──────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="badge"><span class="badge-dot"></span> Resource &amp; Asset Management</div>
+    <h1>Track every device,<br><span class="gr">every supply.</span></h1>
+    <p class="hero-sub">
+      From medical equipment to medications to maintenance schedules.
+      One dashboard per clinic. Auto-synced with Forge-built devices.
+    </p>
+    <div class="hero-actions">
+      <a href="https://github.com/TinkClaw/meshcue-forge" class="btn-primary">Get Started</a>
+      <a href="#capabilities" class="btn-secondary">See Capabilities</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Capabilities ─────────────────────── -->
+<section id="capabilities">
+  <div class="container">
+    <div class="section-label">Capabilities</div>
+    <h2 class="section-title">Everything a clinic needs to manage resources</h2>
+    <p class="section-sub">8 MCP tools covering the full asset lifecycle. SQLite-backed, offline-first, AI-agent ready.</p>
+
+    <div class="cap-grid fade-up">
+      <div class="cap-card">
+        <div class="cap-icon">&#128203;</div>
+        <h3>Asset Tracking</h3>
+        <p>Register devices, equipment, vehicles, and infrastructure. Track status, location, and assignment. Full lifecycle from procurement to retirement.</p>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">&#128230;</div>
+        <h3>Inventory Management</h3>
+        <p>Track consumables, medications, and supplies with quantities, expiry dates, and reorder thresholds. Automatic low-stock alerts.</p>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">&#128666;</div>
+        <h3>Supply Chain</h3>
+        <p>Create and track supply orders from request to fulfillment. Multi-item orders with status tracking and supplier management.</p>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">&#128295;</div>
+        <h3>Maintenance</h3>
+        <p>Log preventive, corrective, and calibration maintenance. Track overdue schedules. Flag devices that need attention before they fail.</p>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">&#128276;</div>
+        <h3>Smart Alerts</h3>
+        <p>Low stock, expiring medications, overdue maintenance, device failures. Severity-tagged alerts with actionable recommendations.</p>
+      </div>
+      <div class="cap-card">
+        <div class="cap-icon">&#128202;</div>
+        <h3>Clinic Dashboard</h3>
+        <p>Per-clinic summary: total assets, active devices, stock levels, pending orders, upcoming maintenance. One API call.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Dashboard Preview ──────────────────── -->
+<section>
+  <div class="container">
+    <div class="section-label">Live Dashboard</div>
+    <h2 class="section-title">Real-time clinic overview</h2>
+    <p class="section-sub">Every metric a clinic manager needs, updated in real time.</p>
+
+    <div class="dash-preview fade-up">
+      <div class="dash-header">
+        <div class="dash-dots">
+          <span style="background:#ef4444"></span>
+          <span style="background:#eab308"></span>
+          <span style="background:#22c55e"></span>
+        </div>
+        <span class="dash-title">Kigali Community Health Center &mdash; RAM Dashboard</span>
+      </div>
+      <div class="dash-body">
+        <div class="dash-stats">
+          <div class="dash-stat">
+            <div class="dash-stat-value" style="color:var(--orange)">47</div>
+            <div class="dash-stat-label">Active Assets</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-value" style="color:var(--green)">12</div>
+            <div class="dash-stat-label">Forge Devices</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-value" style="color:var(--cyan)">156</div>
+            <div class="dash-stat-label">Stock Items</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-value" style="color:var(--red)">3</div>
+            <div class="dash-stat-label">Alerts</div>
+          </div>
+        </div>
+        <div class="dash-alerts">
+          <div class="dash-alert critical">
+            <span class="dash-alert-icon">&#9888;</span>
+            <span class="dash-alert-text">Paracetamol stock critically low (8 units remaining)</span>
+            <span class="dash-alert-meta">2h ago</span>
+          </div>
+          <div class="dash-alert warning">
+            <span class="dash-alert-icon">&#128295;</span>
+            <span class="dash-alert-text">Pulse Oximeter #3 maintenance overdue by 12 days</span>
+            <span class="dash-alert-meta">1d ago</span>
+          </div>
+          <div class="dash-alert info">
+            <span class="dash-alert-icon">&#128230;</span>
+            <span class="dash-alert-text">Supply order #ORD-0047 shipped &mdash; ETA March 28</span>
+            <span class="dash-alert-meta">3h ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MCP Tools ──────────────────────────── -->
+<section id="tools">
+  <div class="container">
+    <div class="section-label">MCP Tools</div>
+    <h2 class="section-title">8 tools for any AI agent</h2>
+    <p class="section-sub">Use from Claude, GPT, Gemini, or any MCP client. Asset management as a conversation.</p>
+
+    <div class="tools-grid fade-up">
+      <div class="tool-card">
+        <div class="tool-icon">&#128203;</div>
+        <div>
+          <div class="tool-name">meshcue-ram-register-asset</div>
+          <div class="tool-desc">Register a new device, equipment, or asset at a clinic with category, status, and metadata.</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">&#9998;</div>
+        <div>
+          <div class="tool-name">meshcue-ram-update-asset</div>
+          <div class="tool-desc">Update status, location, assignment, or any field on an existing asset.</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">&#128269;</div>
+        <div>
+          <div class="tool-name">meshcue-ram-inventory</div>
+          <div class="tool-desc">List, search, and filter assets and stock items by clinic, category, or status.</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">&#128230;</div>
+        <div>
+          <div class="tool-name">meshcue-ram-restock</div>
+          <div class="tool-desc">Add stock for consumables, medications, or supplies with quantity and expiry tracking.</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">&#128666;</div>
+        <div>
+          <div class="tool-name">meshcue-ram-order</div>
+          <div class="tool-desc">Create or update supply orders with multi-item support and status lifecycle tracking.</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">&#128295;</div>
+        <div>
+          <div class="tool-name">meshcue-ram-maintenance</div>
+          <div class="tool-desc">Log preventive, corrective, or calibration maintenance with date, technician, and notes.</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">&#128276;</div>
+        <div>
+          <div class="tool-name">meshcue-ram-alerts</div>
+          <div class="tool-desc">Get actionable alerts: low stock, expiring items, overdue maintenance, device failures.</div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <div class="tool-icon">&#128202;</div>
+        <div>
+          <div class="tool-name">meshcue-ram-dashboard</div>
+          <div class="tool-desc">Full clinic resource summary in one call: assets, stock, orders, maintenance, alerts.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Integration ──────────────────────────── -->
+<section id="integration">
+  <div class="container">
+    <div class="section-label">Integration</div>
+    <h2 class="section-title">Connected to the full platform</h2>
+    <p class="section-sub">RAM doesn't stand alone. It's wired into Forge and Connect for end-to-end clinic management.</p>
+
+    <div class="integration-block fade-up">
+      <div class="integration-row">
+        <div class="int-node forge">&#9889; Forge</div>
+        <span class="int-arrow">&rarr;</span>
+        <div class="int-node ram">&#128203; RAM</div>
+        <span class="int-arrow">&rarr;</span>
+        <div class="int-node connect">&#128172; Connect</div>
+      </div>
+      <p class="integration-text">
+        <strong>Forge</strong> builds a pulse oximeter &rarr; <strong>RAM</strong> auto-registers it as a clinic asset &rarr;
+        <strong>Connect</strong> alerts the nurse when the device needs calibration.<br><br>
+        Every device built with Forge is automatically tracked in RAM. Every alert from RAM can trigger a Connect message.
+        One SQLite database. One platform.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────── -->
+<section style="padding: 100px 0; text-align: center; position: relative;">
+  <div class="container">
+    <h2 class="section-title">Start tracking your <span class="gr">clinic's resources</span></h2>
+    <p class="section-sub">RAM is part of the MeshCue platform. Open-source, free forever for community clinics.</p>
+    <div class="hero-actions">
+      <a href="https://github.com/TinkClaw/meshcue-forge" class="btn-primary">Get Started</a>
+      <a href="https://meshcue.com" class="btn-secondary">Back to MeshCue</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────── -->
+<footer>
+  <div class="container footer-inner">
+    <div class="footer-left">MeshCue RAM &mdash; Resource &amp; Asset Management. Built by <a href="https://github.com/TinkClaw" style="color:var(--text-muted);text-decoration:underline;">TinkClaw</a>.</div>
+    <div class="footer-links">
+      <a href="https://meshcue.com">MeshCue</a>
+      <a href="https://forge.meshcue.com">Forge</a>
+      <a href="https://connect.meshcue.com">Connect</a>
+      <a href="https://github.com/TinkClaw/meshcue-forge">GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
